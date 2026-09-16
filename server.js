@@ -16,10 +16,9 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Authentifizierung
+// Auth
 app.use('/api/auth', require('./routes/auth'));
 
-// Server starten
 const PORT = Number(process.env.PORT) || 3000;
 
 initDb()
