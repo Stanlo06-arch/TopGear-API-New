@@ -16,6 +16,9 @@ app.get('/health', (req, res) => {
   });
 });
 
+// Authentifizierung
+app.use('/api/auth', require('./routes/auth'));
+
 // Server starten
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -26,6 +29,9 @@ initDb()
     });
   })
   .catch((err) => {
-    console.error('Datenbank-Initialisierung fehlgeschlagen:', err);
+    console.error(
+      'Datenbank-Initialisierung fehlgeschlagen:',
+      err
+    );
     process.exit(1);
   });
