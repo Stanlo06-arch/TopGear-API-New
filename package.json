@@ -1,6 +1,6 @@
 {
   "name": "topgear-api",
-  "version": "1.7.0",
+  "version": "1.4.0",
   "description": "Top Gear Performance central API",
   "main": "server.js",
   "scripts": {

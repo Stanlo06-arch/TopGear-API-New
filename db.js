@@ -155,8 +155,34 @@ async function initDb() {
   `);
 
   await query(`CREATE INDEX IF NOT EXISTS idx_support_created_at ON support_tickets(created_at DESC);`);
+  await query(`
+    CREATE TABLE IF NOT EXISTS catalog_entries (
+      id SERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      category TEXT NOT NULL CHECK (category IN ('Familie','Staatlich','Unternehmen')),
+      primary_color TEXT NOT NULL DEFAULT '-',
+      secondary_color TEXT NOT NULL DEFAULT '-',
+      pearlescent TEXT NOT NULL DEFAULT '-',
+      underbody TEXT NOT NULL DEFAULT '-',
+      effect TEXT NOT NULL DEFAULT '',
+      info TEXT NOT NULL DEFAULT '',
+      updated_by INTEGER REFERENCES members(id) ON DELETE SET NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+  await query(`
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value JSONB NOT NULL DEFAULT '{}'::jsonb,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+  await query(`INSERT INTO app_settings (key, value) VALUES ('catalog_initialized', 'false'::jsonb) ON CONFLICT (key) DO NOTHING;`);
+
   await query(`CREATE INDEX IF NOT EXISTS idx_content_slug ON content_documents(slug);`);
   await query(`CREATE INDEX IF NOT EXISTS idx_cooperations_name ON cooperations(name);`);
+  await query(`CREATE INDEX IF NOT EXISTS idx_catalog_category ON catalog_entries(category);`);
+  await query(`CREATE INDEX IF NOT EXISTS idx_catalog_name ON catalog_entries(name);`);
 
   const existingAdmin = await query(`SELECT id FROM members WHERE username = 'admin' LIMIT 1`);
   if (existingAdmin.rowCount === 0) {

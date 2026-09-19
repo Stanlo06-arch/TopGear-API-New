@@ -17,6 +17,7 @@ app.use('/api/cooperations', require('./routes/cooperations'));
 app.use('/api/support', require('./routes/support'));
 app.use('/api/discord', require('./routes/discord'));
 app.use('/api/events', require('./routes/events'));
+app.use('/api/catalog', require('./routes/catalog'));
 
 const PORT = Number(process.env.PORT) || 3000;
 initDb()
