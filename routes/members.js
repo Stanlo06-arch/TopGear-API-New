@@ -62,7 +62,7 @@ router.patch('/:id', authRequired, requireRank(10), async (req, res) => {
     if (!['Mitglied', 'Administrator'].includes(role)) return res.status(400).json({ error: 'Ungültige Rolle' });
     if (!actorAdmin && rank > actorRank) return res.status(403).json({ error: 'Du kannst keinen höheren Rang vergeben als deinen eigenen' });
     if (!actorAdmin && role === 'Administrator') return res.status(403).json({ error: 'Administrator kann nur durch einen Administrator vergeben werden' });
-    if (target.username === 'admin' && (rank !== 12 || role !== 'Administrator')) return res.status(403).json({ error: 'Der Hauptadministrator bleibt geschützt' });
+    if (target.username === 'admin' && role !== 'Administrator') return res.status(403).json({ error: 'Der Hauptadministrator bleibt Administrator' });
     if (password !== undefined && password !== null && password !== '' && String(password).length < 6) {
       return res.status(400).json({ error: 'Passwort muss mindestens 6 Zeichen haben' });
     }
