@@ -12,6 +12,11 @@ app.get('/health', (req, res) => {
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/members', require('./routes/members'));
+app.use('/api/content', require('./routes/content'));
+app.use('/api/cooperations', require('./routes/cooperations'));
+app.use('/api/support', require('./routes/support'));
+app.use('/api/discord', require('./routes/discord'));
+app.use('/api/events', require('./routes/events'));
 
 const PORT = Number(process.env.PORT) || 3000;
 initDb()
