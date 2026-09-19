@@ -23,8 +23,8 @@ router.post('/register', async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 12);
     const result = await query(
-      `INSERT INTO members (username, display_name, password_hash)
-       VALUES ($1, $2, $3)
+      `INSERT INTO members (username, display_name, password_hash, rank)
+       VALUES ($1, $2, $3, 1)
        RETURNING id, username, display_name, rank, software_role, online, created_at`,
       [cleanUsername, cleanName, passwordHash]
     );
