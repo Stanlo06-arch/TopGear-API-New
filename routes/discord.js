@@ -87,4 +87,45 @@ router.get('/status', authRequired, async (req, res) => {
   }
 });
 
+
+
+router.post('/action', authRequired, async (req, res) => {
+  try {
+    const type = String(req.body?.type || '').trim();
+    const allowed = ['Xenon','Stance','Urlaub','Sanktion','Hausverbot','Beförderung','Einstellung','Kündigung','Ankündigung'];
+    if (!allowed.includes(type)) return res.status(400).json({ error: 'Unbekannter Discord-Vorgang' });
+    const botUrl = String(process.env.TOPGEAR_BOT_API_URL || '').replace(/\/$/, '');
+    const apiKey = process.env.TOPGEAR_API_KEY || '';
+    if (!botUrl || !apiKey) return res.status(503).json({ error: 'Discord-Bot-Verbindung ist in der API noch nicht eingerichtet.' });
+    const connection = await query(`SELECT discord_user_id FROM discord_connections WHERE member_id=$1 LIMIT 1`, [Number(req.user.sub)]);
+    const payload = { type, name: String(req.body?.name || ''), createdBy: req.user.display_name || req.user.username, username: req.user.username, discordUserId: connection.rowCount ? connection.rows[0].discord_user_id : null, data: req.body || {} };
+    const response = await fetch(`${botUrl}/api/app/action`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-topgear-api-key': apiKey }, body: JSON.stringify(payload) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) return res.status(response.status).json({ error: data.error || 'Discord-Vorgang konnte nicht gesendet werden.' });
+    res.json({ ok: true, discord: data });
+  } catch (err) { console.error('Discord action Fehler:', err); res.status(500).json({ error: 'Discord-Vorgang konnte nicht gesendet werden.' }); }
+});
+
+
+
+router.post('/cooperation', authRequired, async (req, res) => {
+  try {
+    const botUrl = String(process.env.TOPGEAR_BOT_API_URL || '').replace(/\/$/, '');
+    const apiKey = process.env.TOPGEAR_API_KEY || '';
+    if (!botUrl || !apiKey) return res.status(503).json({ error: 'Discord-Bot-Verbindung ist in der API noch nicht eingerichtet.' });
+    const body = req.body || {};
+    const payload = {
+      company: String(body.companyName || body.company || '').trim(),
+      passImage: body.passbild || body.passImage,
+      invoiceImage: body.rechnung || body.invoiceImage,
+      plate: body.plate || '',
+      createdBy: req.user.display_name || req.user.username
+    };
+    const response = await fetch(`${botUrl}/api/cooperation`, { method:'POST', headers:{'Content-Type':'application/json','x-topgear-api-key':apiKey}, body:JSON.stringify(payload) });
+    const data = await response.json().catch(()=>({}));
+    if (!response.ok) return res.status(response.status).json({ error:data.error || 'Kooperation konnte nicht an Discord gesendet werden.' });
+    res.json({ ok:true, discord:data });
+  } catch(err) { console.error('Discord cooperation Fehler:',err); res.status(500).json({error:'Kooperation konnte nicht an Discord gesendet werden.'}); }
+});
+
 module.exports = router;
