@@ -81,6 +81,7 @@ async function initDb() {
     );
   `);
 
+  await query(`ALTER TABLE members ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ`);
   await query(`CREATE INDEX IF NOT EXISTS idx_members_display_name ON members(display_name);`);
   await query(`CREATE INDEX IF NOT EXISTS idx_orders_member_name ON orders(member_name);`);
   await query(`CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at DESC);`);
