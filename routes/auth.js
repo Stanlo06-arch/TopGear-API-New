@@ -45,7 +45,7 @@ router.post('/login', async (req, res) => {
     const member = result.rows[0];
     const passwordCorrect = await bcrypt.compare(password, member.password_hash);
     if (!passwordCorrect) return res.status(401).json({ error: 'Ungültige Zugangsdaten' });
-    await query('UPDATE members SET online = true, updated_at = NOW() WHERE id = $1', [member.id]);
+    await query('UPDATE members SET online = true, last_seen = NOW(), updated_at = NOW() WHERE id = $1', [member.id]);
     const user = {
       id: member.id,
       username: member.username,
@@ -61,9 +61,20 @@ router.post('/login', async (req, res) => {
   }
 });
 
+
+router.post('/heartbeat', authRequired, async (req, res) => {
+  try {
+    await query('UPDATE members SET online = true, last_seen = NOW(), updated_at = NOW() WHERE id = $1', [req.user.sub]);
+    res.json({ ok: true, online: true, time: new Date().toISOString() });
+  } catch (err) {
+    console.error('Heartbeat Fehler:', err);
+    res.status(500).json({ error: 'Online-Status konnte nicht aktualisiert werden' });
+  }
+});
+
 router.post('/logout', authRequired, async (req, res) => {
   try {
-    await query('UPDATE members SET online = false, updated_at = NOW() WHERE id = $1', [req.user.sub]);
+    await query('UPDATE members SET online = false, last_seen = NOW(), updated_at = NOW() WHERE id = $1', [req.user.sub]);
     res.json({ ok: true });
   } catch (err) {
     console.error('Logout Fehler:', err);
