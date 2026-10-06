@@ -14,7 +14,8 @@ function sanitize(row) {
     role: row.software_role,
     software_role: row.software_role,
     rank: Number(row.rank),
-    online: Boolean(row.online),
+    online: Boolean(row.online) && (!row.last_seen || (Date.now() - new Date(row.last_seen).getTime()) < 90000),
+    last_seen: row.last_seen,
     created_at: row.created_at,
     updated_at: row.updated_at
   };
@@ -23,7 +24,7 @@ function sanitize(row) {
 router.get('/', authRequired, async (req, res) => {
   try {
     const result = await query(
-      `SELECT id, username, display_name, rank, software_role, online, created_at, updated_at
+      `SELECT id, username, display_name, rank, software_role, online, last_seen, created_at, updated_at
        FROM members ORDER BY rank DESC, display_name ASC`
     );
     res.json({ members: result.rows.map(sanitize) });
@@ -74,7 +75,7 @@ router.patch('/:id', authRequired, requireRank(10), async (req, res) => {
       `UPDATE members
        SET display_name = $1, rank = $2, software_role = $3, password_hash = $4, updated_at = NOW()
        WHERE id = $5
-       RETURNING id, username, display_name, rank, software_role, online, created_at, updated_at`,
+       RETURNING id, username, display_name, rank, software_role, online, last_seen, created_at, updated_at`,
       [String(name).trim(), rank, role, passwordHash, targetId]
     );
     res.json({ member: sanitize(result.rows[0]) });
