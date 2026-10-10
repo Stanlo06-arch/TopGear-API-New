@@ -29,6 +29,7 @@ async function initDb() {
   await query(`
     CREATE TABLE IF NOT EXISTS orders (
       id SERIAL PRIMARY KEY,
+      client_id TEXT UNIQUE,
       type TEXT NOT NULL CHECK (type IN ('Xenon','Stance','Urlaub','Sanktion','Hausverbot')),
       member_name TEXT NOT NULL,
       license_plate TEXT,
@@ -82,7 +83,13 @@ async function initDb() {
   `);
 
   await query(`ALTER TABLE members ADD COLUMN IF NOT EXISTS last_seen TIMESTAMPTZ`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS client_id TEXT`);
+  await query(`CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_client_id_unique ON orders(client_id) WHERE client_id IS NOT NULL`);
   await query(`CREATE INDEX IF NOT EXISTS idx_members_display_name ON members(display_name);`);
+  await query(`ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_type_check`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS detail TEXT`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS extra_data JSONB NOT NULL DEFAULT '{}'::jsonb`);
+
   await query(`CREATE INDEX IF NOT EXISTS idx_orders_member_name ON orders(member_name);`);
   await query(`CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at DESC);`);
   await query(`CREATE INDEX IF NOT EXISTS idx_appointments_date ON appointments(date_value);`);
